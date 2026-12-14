@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: aws-localstack-demo
+spec:
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: aws-cli
+          image: amazon/aws-cli:2.17.0
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              value: "test"
+            - name: AWS_SECRET_ACCESS_KEY
+              value: "test"
+            - name: AWS_DEFAULT_REGION
+              value: "us-east-1"
+            - name: AWS_ENDPOINT_URL
+              value: "http://localstack.default.svc.cluster.local:4566"
+          command:
+            - sh
+            - -c
+            - |
+              echo "==> Criando bucket S3..."
+              aws s3 mb s3://fiap-tech-challenge-bucket
+
+              echo "==> Criando fila SQS..."
+              aws sqs create-queue --queue-name fiap-pedidos-queue
+
+              echo "==> Listando buckets S3:"
+              aws s3 ls
+
+              echo "==> Listando filas SQS:"
+              aws sqs list-queues
